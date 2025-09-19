@@ -389,146 +389,156 @@ class _ChatRoomState extends State<ChatRoom> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Chat Room'),
-            Text(
-              '${widget.username} in room ${widget.roomId}',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
-            ),
-          ],
+    return PopScope(
+      onPopInvoked: (didPop) {
+        if (didPop) {
+          // Emit leave room when back button is pressed
+          widget.socket.emit('leave_room', {'room_id': widget.roomId});
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Chat Room'),
+              Text(
+                '${widget.username} in room ${widget.roomId}',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
+              ),
+            ],
+          ),
         ),
-      ),
-      body: Column(
-        children: [
-          // Messages List
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: EdgeInsets.all(8.0),
-              itemCount: messages.length,
-              itemBuilder: (context, index) {
-                final message = messages[index];
-                final isOwnMessage = message['username'] == widget.username;
-                final isSystemMessage = message['isSystem'] == true;
+        body: Column(
+          children: [
+            // Messages List
+            Expanded(
+              child: ListView.builder(
+                controller: _scrollController,
+                padding: EdgeInsets.all(8.0),
+                itemCount: messages.length,
+                itemBuilder: (context, index) {
+                  final message = messages[index];
+                  final isOwnMessage = message['username'] == widget.username;
+                  final isSystemMessage = message['isSystem'] == true;
 
-                if (isSystemMessage) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4.0),
-                      child: Text(
-                        message['message'],
-                        style: TextStyle(
-                          fontStyle: FontStyle.italic,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return Align(
-                  alignment: isOwnMessage
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: EdgeInsets.symmetric(vertical: 2.0),
-                    padding: EdgeInsets.all(8.0),
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.75,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isOwnMessage ? Colors.blue[100] : Colors.grey[200],
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!isOwnMessage)
-                          Text(
-                            message['username'],
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12.0,
-                              color: Colors.blue[700],
-                            ),
-                          ),
-                        Text(message['message']),
-                        SizedBox(height: 2),
-                        Text(
-                          _formatTime(message['timestamp']),
+                  if (isSystemMessage) {
+                    return Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 4.0),
+                        child: Text(
+                          message['message'],
                           style: TextStyle(
-                            fontSize: 10.0,
+                            fontStyle: FontStyle.italic,
                             color: Colors.grey[600],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+                      ),
+                    );
+                  }
 
-          // Typing Indicator
-          if (typingUsers.isNotEmpty)
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-              child: Text(
-                '${typingUsers.join(', ')} ${typingUsers.length == 1 ? 'is' : 'are'} typing...',
-                style: TextStyle(
-                  fontStyle: FontStyle.italic,
-                  color: Colors.grey[600],
-                  fontSize: 12.0,
-                ),
+                  return Align(
+                    alignment: isOwnMessage
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: Container(
+                      margin: EdgeInsets.symmetric(vertical: 2.0),
+                      padding: EdgeInsets.all(8.0),
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.of(context).size.width * 0.75,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isOwnMessage
+                            ? Colors.blue[100]
+                            : Colors.grey[200],
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!isOwnMessage)
+                            Text(
+                              message['username'],
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.0,
+                                color: Colors.blue[700],
+                              ),
+                            ),
+                          Text(message['message']),
+                          SizedBox(height: 2),
+                          Text(
+                            _formatTime(message['timestamp']),
+                            style: TextStyle(
+                              fontSize: 10.0,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
 
-          // Message Input
-          Container(
-            padding: EdgeInsets.all(8.0),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.grey[300]!)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: InputDecoration(
-                      hintText: 'Type a message...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(25.0),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
-                    ),
-                    onChanged: (text) {
-                      if (text.isNotEmpty) {
-                        _startTyping();
-                      } else {
-                        _stopTyping();
-                      }
-                    },
-                    onSubmitted: (_) => _sendMessage(),
+            // Typing Indicator
+            if (typingUsers.isNotEmpty)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                child: Text(
+                  '${typingUsers.join(', ')} ${typingUsers.length == 1 ? 'is' : 'are'} typing...',
+                  style: TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: Colors.grey[600],
+                    fontSize: 12.0,
                   ),
                 ),
-                SizedBox(width: 8.0),
-                FloatingActionButton(
-                  mini: true,
-                  onPressed: _sendMessage,
-                  child: Icon(Icons.send),
-                ),
-              ],
+              ),
+
+            // Message Input
+            Container(
+              padding: EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Colors.grey[300]!)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      decoration: InputDecoration(
+                        hintText: 'Type a message...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(25.0),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 8.0,
+                        ),
+                      ),
+                      onChanged: (text) {
+                        if (text.isNotEmpty) {
+                          _startTyping();
+                        } else {
+                          _stopTyping();
+                        }
+                      },
+                      onSubmitted: (_) => _sendMessage(),
+                    ),
+                  ),
+                  SizedBox(width: 8.0),
+                  FloatingActionButton(
+                    mini: true,
+                    onPressed: _sendMessage,
+                    child: Icon(Icons.send),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -536,6 +546,17 @@ class _ChatRoomState extends State<ChatRoom> {
   @override
   void dispose() {
     _stopTyping();
+
+    // Clean up socket listeners to prevent conflicts when navigating between rooms
+    widget.socket.off('new_message');
+    widget.socket.off('room_history');
+    widget.socket.off('user_joined');
+    widget.socket.off('user_left');
+    widget.socket.off('user_typing');
+
+    // Leave the room when disposing
+    widget.socket.emit('leave_room', {'room_id': widget.roomId});
+
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
