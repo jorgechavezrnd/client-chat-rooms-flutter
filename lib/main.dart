@@ -315,6 +315,15 @@ class _ChatRoomState extends State<ChatRoom> {
       _addSystemMessage('${data['username']} left the room');
     });
 
+    // Leave room response
+    widget.socket.on('leave_room_response', (data) {
+      if (data['success']) {
+        print('Successfully left room: ${data['message']}');
+      } else {
+        print('Failed to leave room: ${data['message']}');
+      }
+    });
+
     // Typing indicators
     widget.socket.on('user_typing', (data) {
       setState(() {
@@ -552,6 +561,7 @@ class _ChatRoomState extends State<ChatRoom> {
     widget.socket.off('room_history');
     widget.socket.off('user_joined');
     widget.socket.off('user_left');
+    widget.socket.off('leave_room_response');
     widget.socket.off('user_typing');
 
     // Leave the room when disposing
