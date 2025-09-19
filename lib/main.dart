@@ -9,7 +9,7 @@ class ChatApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Socket.IO Chat',
+      title: 'Chat Socket.IO',
       theme: ThemeData(
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -63,11 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     socket.on('room_created', (data) {
       if (data['success']) {
-        _showSnackBar('Room created successfully!');
+        _showSnackBar('¡Sala creada exitosamente!');
         _getRooms();
         _roomNameController.clear();
       } else {
-        _showSnackBar('Failed to create room: ${data['message']}');
+        _showSnackBar('Error al crear la sala: ${data['message']}');
       }
     });
 
@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       } else {
-        _showSnackBar('Failed to join room: ${data['message']}');
+        _showSnackBar('Error al unirse a la sala: ${data['message']}');
       }
     });
   }
@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _createRoom() {
     if (_roomNameController.text.trim().isEmpty) {
-      _showSnackBar('Please enter a room name');
+      _showSnackBar('Por favor ingresa un nombre para la sala');
       return;
     }
     socket.emit('create_room', {'room_name': _roomNameController.text.trim()});
@@ -115,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _joinRoom(String roomId) {
     if (_usernameController.text.trim().isEmpty) {
-      _showSnackBar('Please enter a username');
+      _showSnackBar('Por favor ingresa un nombre de usuario');
       return;
     }
     socket.emit('join_room', {
@@ -134,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Chat Rooms'),
+        title: Text('Salas de Chat'),
         actions: [IconButton(icon: Icon(Icons.refresh), onPressed: _getRooms)],
       ),
       body: Padding(
@@ -151,8 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: Text(
                 isConnected
-                    ? 'Connected to server'
-                    : 'Disconnected from server',
+                    ? 'Conectado al servidor'
+                    : 'Desconectado del servidor',
                 style: TextStyle(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
@@ -163,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
             TextField(
               controller: _usernameController,
               decoration: InputDecoration(
-                labelText: 'Enter Username',
+                labelText: 'Ingresa tu nombre de usuario',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.person),
               ),
@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Create New Room',
+                      'Crear Nueva Sala',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     SizedBox(height: 8),
@@ -188,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: TextField(
                             controller: _roomNameController,
                             decoration: InputDecoration(
-                              labelText: 'Room Name',
+                              labelText: 'Nombre de la Sala',
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         SizedBox(width: 8),
                         ElevatedButton(
                           onPressed: isConnected ? _createRoom : null,
-                          child: Text('Create'),
+                          child: Text('Crear'),
                         ),
                       ],
                     ),
@@ -208,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // Available Rooms
             Text(
-              'Available Rooms',
+              'Salas Disponibles',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             SizedBox(height: 8),
@@ -217,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: isLoading
                   ? Center(child: CircularProgressIndicator())
                   : rooms.isEmpty
-                  ? Center(child: Text('No rooms available'))
+                  ? Center(child: Text('No hay salas disponibles'))
                   : ListView.builder(
                       itemCount: rooms.length,
                       itemBuilder: (context, index) {
@@ -226,12 +226,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: ListTile(
                             leading: CircleAvatar(child: Icon(Icons.chat)),
                             title: Text(room['room_name']),
-                            subtitle: Text('Users: ${room['user_count']}'),
+                            subtitle: Text('Usuarios: ${room['user_count']}'),
                             trailing: ElevatedButton(
                               onPressed: isConnected
                                   ? () => _joinRoom(room['room_id'])
                                   : null,
-                              child: Text('Join'),
+                              child: Text('Unirse'),
                             ),
                           ),
                         );
@@ -307,20 +307,20 @@ class _ChatRoomState extends State<ChatRoom> {
 
     // User joined
     widget.socket.on('user_joined', (data) {
-      _addSystemMessage('${data['username']} joined the room');
+      _addSystemMessage('${data['username']} se unió a la sala');
     });
 
     // User left
     widget.socket.on('user_left', (data) {
-      _addSystemMessage('${data['username']} left the room');
+      _addSystemMessage('${data['username']} salió de la sala');
     });
 
     // Leave room response
     widget.socket.on('leave_room_response', (data) {
       if (data['success']) {
-        print('Successfully left room: ${data['message']}');
+        print('Salió de la sala exitosamente: ${data['message']}');
       } else {
-        print('Failed to leave room: ${data['message']}');
+        print('Error al salir de la sala: ${data['message']}');
       }
     });
 
@@ -356,7 +356,7 @@ class _ChatRoomState extends State<ChatRoom> {
   void _addSystemMessage(String message) {
     setState(() {
       messages.add({
-        'username': 'System',
+        'username': 'Sistema',
         'message': message,
         'timestamp': DateTime.now().toIso8601String(),
         'isSystem': true,
@@ -411,9 +411,9 @@ class _ChatRoomState extends State<ChatRoom> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Chat Room'),
+              Text('Sala de Chat'),
               Text(
-                '${widget.username} in room ${widget.roomId}',
+                '${widget.username} en sala ${widget.roomId}',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
               ),
             ],
@@ -497,7 +497,7 @@ class _ChatRoomState extends State<ChatRoom> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
                 child: Text(
-                  '${typingUsers.join(', ')} ${typingUsers.length == 1 ? 'is' : 'are'} typing...',
+                  '${typingUsers.join(', ')} ${typingUsers.length == 1 ? 'está' : 'están'} escribiendo...',
                   style: TextStyle(
                     fontStyle: FontStyle.italic,
                     color: Colors.grey[600],
@@ -518,7 +518,7 @@ class _ChatRoomState extends State<ChatRoom> {
                     child: TextField(
                       controller: _messageController,
                       decoration: InputDecoration(
-                        hintText: 'Type a message...',
+                        hintText: 'Escribe un mensaje...',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(25.0),
                         ),
